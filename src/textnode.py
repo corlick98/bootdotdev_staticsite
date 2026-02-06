@@ -68,4 +68,53 @@ def extract_markdown_links(text):
     pattern = r"(?<!!)\[([^\[\]]*)\]\(([^\(\)]*)\)"
     return re.findall(pattern, text)
 
+def split_nodes_image(old_nodes):
+    output = []
+    for node in old_nodes:
+        if node.text_type != TextType.PLAIN:
+            output.append(node)
+            continue
+        matches = extract_markdown_images(node.text)
+        if len(matches) == 0:
+            output.append(node)
+            continue
+        text = node.text
+        for m in matches:
+            alt, link = m
+            sections = text.split(f"![{alt}]({link})", 1)
+            output.append(TextNode(sections[0], TextType.PLAIN))
+            output.append(TextNode(alt, TextType.IMAGE, link))
+            text = sections[1]
+        if len(text) > 0:
+            output.append(TextNode(text, TextType.PLAIN))
+    return output
+        
+def split_nodes_link(old_nodes):
+    output = []
+    for node in old_nodes:
+        if node.text_type != TextType.PLAIN:
+            output.append(node)
+            continue
+        matches = extract_markdown_links(node.text)
+        if len(matches) == 0:
+            output.append(node)
+            continue
+        text = node.text
+        for m in matches:
+            alt, link = m
+            sections = text.split(f"[{alt}]({link})", 1)
+            output.append(TextNode(sections[0], TextType.PLAIN))
+            output.append(TextNode(alt, TextType.LINK, link))
+            text = sections[1]
+        if len(text) > 0:
+            output.append(TextNode(text, TextType.PLAIN))
+    return output
 
+def text_to_textnodes(text):
+    nodes = [TextNode(text, TextType.PLAIN)]
+    nodes = split_nodes_delimiter(nodes, "**", TextType.BOLD)
+    nodes = split_nodes_delimiter(nodes, "_", TextType.ITALIC)
+    nodes = split_nodes_delimiter(nodes, "`", TextType.CODE)
+    nodes = split_nodes_image(nodes)
+    nodes = split_nodes_link(nodes)
+    return nodes
