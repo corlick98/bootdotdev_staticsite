@@ -1,6 +1,7 @@
 import unittest
 
-from textnode import TextNode, TextType
+from textnode import TextNode, TextType, text_node_to_html_node
+
 
 
 class TestTextNode(unittest.TestCase):
@@ -36,12 +37,51 @@ class TestTextNode(unittest.TestCase):
         self.assertEqual(repr(node), f"TextNode({self.text}, code, None)")
 
     def test_link(self):
-        node = TextNode(self.text, TextType.LINK)
-        self.assertEqual(repr(node), f"TextNode({self.text}, link, None)")
+        node = TextNode(self.text, TextType.LINK, self.url)
+        self.assertEqual(repr(node), f"TextNode({self.text}, link, {self.url})")
 
     def test_image(self):
-        node = TextNode(self.text, TextType.IMAGE)
-        self.assertEqual(repr(node), f"TextNode({self.text}, image, None)")
+        node = TextNode(self.text, TextType.IMAGE, self.url)
+        self.assertEqual(repr(node), f"TextNode({self.text}, image, {self.url})")
+
+    def test_plain_to_html(self):
+        node = TextNode(self.text, TextType.PLAIN)
+        html_node = text_node_to_html_node(node)
+        self.assertEqual(html_node.tag, None)
+        self.assertEqual(html_node.value, self.text)
+
+    def test_bold_to_html(self):
+        node = TextNode(self.text, TextType.BOLD)
+        html_node = text_node_to_html_node(node)
+        self.assertEqual(html_node.tag, "b")
+        self.assertEqual(html_node.value, self.text)
+
+    def test_italic_to_html(self):
+        node = TextNode(self.text, TextType.ITALIC)
+        html_node = text_node_to_html_node(node)
+        self.assertEqual(html_node.tag, "i")
+        self.assertEqual(html_node.value, self.text)
+
+    def test_code_to_html(self):
+        node = TextNode(self.text, TextType.CODE)
+        html_node = text_node_to_html_node(node)
+        self.assertEqual(html_node.tag, "code")
+        self.assertEqual(html_node.value, self.text)
+        
+    def test_link_to_html(self):
+        node = TextNode(self.text, TextType.LINK, self.url)
+        html_node = text_node_to_html_node(node)
+        self.assertEqual(html_node.tag, "a")
+        self.assertEqual(html_node.value, self.text)
+        self.assertEqual(html_node.props["href"], self.url)
+
+    def test_image_to_html(self):
+        node = TextNode(self.text, TextType.IMAGE, self.url)
+        html_node = text_node_to_html_node(node)
+        self.assertEqual(html_node.tag, "img")
+        self.assertEqual(html_node.value, "")
+        self.assertEqual(html_node.props["src"], self.url)
+        self.assertEqual(html_node.props["alt"], self.text)
 
 
 
