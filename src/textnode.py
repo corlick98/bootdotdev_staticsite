@@ -40,3 +40,25 @@ def text_node_to_html_node(text_node):
         case TextType.IMAGE:
             return LeafNode("img", "", {"src":text_node.url, "alt":text_node.text})
 
+def split_nodes_delimiter(old_nodes, delimiter, text_type):
+    output = []
+    for node in old_nodes:
+        if node.text_type != TextType.PLAIN:
+            output.append(node)
+            continue
+        parts = node.text.split(delimiter, 2)
+        if len(parts) == 1:
+            output.append(node)
+            continue
+        if len(parts) < 3:
+            raise Exception("missing closing delimiter")
+        if len(parts) > 3:
+            raise Exception("too many delimiters")
+        output.append(TextNode(parts[0], TextType.PLAIN))
+        output.append(TextNode(parts[1], text_type))
+        output.append(TextNode(parts[2], TextType.PLAIN))
+    return output
+        
+
+
+

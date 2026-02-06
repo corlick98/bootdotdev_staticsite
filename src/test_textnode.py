@@ -1,6 +1,6 @@
 import unittest
 
-from textnode import TextNode, TextType, text_node_to_html_node
+from textnode import TextNode, TextType, text_node_to_html_node, split_nodes_delimiter
 
 
 
@@ -83,6 +83,21 @@ class TestTextNode(unittest.TestCase):
         self.assertEqual(html_node.props["src"], self.url)
         self.assertEqual(html_node.props["alt"], self.text)
 
+
+    def test_split_nodes_delimiters(self):
+        node = TextNode("This is text with a `code block` word", TextType.PLAIN)
+        new_nodes = split_nodes_delimiter([node], "`", TextType.CODE)
+        correct_out = [
+            TextNode("This is text with a ", TextType.PLAIN),
+            TextNode("code block", TextType.CODE),
+            TextNode(" word", TextType.PLAIN),
+        ]
+        self.assertEqual(new_nodes, correct_out)
+
+    def test_split_no_delimiters(self):
+        node = TextNode(self.text, TextType.PLAIN)
+        new_nodes = split_nodes_delimiter([node], "**", TextType.BOLD)
+        self.assertEqual([node], new_nodes)
 
 
 if __name__ == "__main__":
