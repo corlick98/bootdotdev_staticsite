@@ -1,5 +1,6 @@
 from enum import Enum
 from leafnode import LeafNode
+import re
 
 class TextType(Enum):
     PLAIN = "plain"
@@ -59,6 +60,12 @@ def split_nodes_delimiter(old_nodes, delimiter, text_type):
         output.append(TextNode(parts[2], TextType.PLAIN))
     return output
         
+def extract_markdown_images(text):
+    pattern = r"!\[([^\[\]]*)\]\(([^\(\)]*)\)"
+    return re.findall(pattern, text)
 
+def extract_markdown_links(text):
+    pattern = r"(?<!!)\[([^\[\]]*)\]\(([^\(\)]*)\)"
+    return re.findall(pattern, text)
 
 
