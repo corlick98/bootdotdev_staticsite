@@ -163,7 +163,7 @@ class TestTextNode(unittest.TestCase):
                 TextNode("code block", TextType.CODE),
                 TextNode(" and an ", TextType.PLAIN),
                 TextNode("obi wan image", TextType.IMAGE, "https://i.imgur.com/fJRm4Vk.jpeg"),
-                TextNode(" and a ", TextType.PL),
+                TextNode(" and a ", TextType.PLAIN),
                 TextNode("link", TextType.LINK, "https://boot.dev"),
             ],
             nodes
