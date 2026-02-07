@@ -68,7 +68,7 @@ def markdown_to_html_node(markdown):
                 while block[i] == "#":
                     i+=1
                     h_level+=1
-                n = LeafNode(f"h{h_level}", block[i+1:])
+                n = ParentNode(f"h{h_level}", handle_paragrpah(block[i+1:]))
                 doc.children.append(n)
             case BlockType.CODE:
                 c = LeafNode("code", block[3:-3].lstrip())

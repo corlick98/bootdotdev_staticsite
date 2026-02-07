@@ -57,7 +57,7 @@ def split_nodes_delimiter(old_nodes, delimiter, text_type):
             raise Exception("too many delimiters")
         output.append(TextNode(parts[0], TextType.PLAIN))
         output.append(TextNode(parts[1], text_type))
-        output.append(TextNode(parts[2], TextType.PLAIN))
+        output.extend(split_nodes_delimiter([TextNode(parts[2], TextType.PLAIN)], delimiter, text_type))
     return output
         
 def extract_markdown_images(text):

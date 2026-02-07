@@ -3,7 +3,7 @@ from markdown_blocks import markdown_to_html_node
 
 def main():
     build_public("./static/", "./public/")
-    generate_page("./content/index.md", "./template.html", "./public/index.html")
+    generate_pages_recursive("./content/", "./template.html", "./public/")
 
 
 def build_public(src, dest):
@@ -41,9 +41,18 @@ def generate_page(src_path, template_path, dest_path):
     title = extract_title(md)
     template = template.replace(r"{{ Title }}", title)
     template = template.replace(r"{{ Content }}", html)
+    dest_path = dest_path[:-2]+"html"
     with open(dest_path, "w") as f:
         f.write(template)
     
+def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
+    if not os.path.exists(dest_dir_path):
+        os.mkdir(dest_dir_path)
+    for f in os.listdir(dir_path_content):
+        if os.path.isfile(dir_path_content+f):
+            generate_page(dir_path_content+f, template_path, dest_dir_path+f)
+        elif os.path.isdir(dir_path_content+f):
+            generate_pages_recursive(dir_path_content+f+"/", template_path, dest_dir_path+f+"/")
             
 
 main()
