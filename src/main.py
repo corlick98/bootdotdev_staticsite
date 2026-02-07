@@ -1,12 +1,14 @@
 import os, shutil, re, sys
 from markdown_blocks import markdown_to_html_node
 
+HOST_LOCALE = "./docs/"
+
 def main():
     basepath = "/"
     if len(sys.argv) > 1:
         basepath = sys.argv[1]
-    build_public("./static/", "./public/")
-    generate_pages_recursive("./content/", "./template.html", "./public/", basepath)
+    build_public("./static/", HOST_LOCALE)
+    generate_pages_recursive("./content/", "./template.html", HOST_LOCALE, basepath)
 
 
 def build_public(src, dest):
