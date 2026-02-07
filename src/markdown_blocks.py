@@ -59,12 +59,9 @@ def markdown_to_html_node(markdown):
         btype = block_to_block_type(block)
         match btype:
             case BlockType.PARAGRAPH:
-                nodes = text_to_textnodes(block.replace("\n", " "))
-                out = []
-                for n in nodes:
-                    out.append(text_node_to_html_node(n))
+                out = handle_paragrpah(block)
                 p = ParentNode("p", out)
-                doc.children.append(p)
+                doc.children.append(p) 
             case BlockType.HEADING:
                 h_level = 0
                 i=0
@@ -86,11 +83,19 @@ def markdown_to_html_node(markdown):
             case BlockType.UNORDERED_LIST:
                 l = []
                 for line in block.split("\n"):
-                    l.append(LeafNode("li", line[2:]))
+                    l.append(ParentNode("li", handle_paragrpah(line[2:])))
                 doc.children.append(ParentNode("ul", l))
             case BlockType.ORDERED_LIST:
                 l = []
                 for line in block.split("\n"):
-                    l.append(LeafNode("li", line[line.find(" ")+1:]))
+                    l.append(ParentNode("li", handle_paragrpah(line[line.find(" ")+1:])))
                 doc.children.append(ParentNode("ol", l))
     return doc
+
+def handle_paragrpah(txt):
+    nodes = text_to_textnodes(txt.replace("\n", " "))
+    out = []
+    for n in nodes:
+        out.append(text_node_to_html_node(n))
+    return out
+

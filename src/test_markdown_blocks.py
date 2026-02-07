@@ -170,3 +170,18 @@ the **same** even with inline stuff
             html = node.to_html()
             self.assertEqual(html, f"<div><h{i}>test</h{i}></div>")
 
+    def test_quote(self):
+        md = """
+Here's the deal, **I like Tolkien**.
+
+> "I am in fact a Hobbit in all but size."
+> 
+> -- J.R.R. Tolkien
+"""
+        node = markdown_to_html_node(md)
+        html = node.to_html()
+        self.assertEqual(
+            html,
+            "<div><p>Here's the deal, <b>I like Tolkien</b>.</p><blockquote>\"I am in fact a Hobbit in all but size.\"\n\n-- J.R.R. Tolkien</blockquote></div>"
+        )
+
